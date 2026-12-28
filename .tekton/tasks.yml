@@ -1,0 +1,24 @@
+apiVersion: tekton.dev/v1beta1
+kind: Task
+metadata:
+  name: cleanup-and-test
+spec:
+  steps:
+    - name: cleanup
+      image: alpine:latest
+      script: |
+        #!/bin/sh
+        echo "Cleaning up workspace..."
+        rm -rf /workspace/temp/* || true
+
+    - name: run-tests
+      image: python:3.10-slim
+      script: |
+        #!/bin/sh
+        set -e
+        echo "Running unit tests..."
+        if command -v nosetests >/dev/null 2>&1; then
+          nosetests
+        else
+          python -m unittest discover
+        fi
